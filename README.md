@@ -1,151 +1,192 @@
 # Stamsoft Design System Library
 
-Welcome to the **Stamsoft Design System Library** – a modular, lightweight, and scalable UI component kit built with **Jetpack Compose** for Android development.
+Reusable KMP-first Compose design system for:
 
-This library provides a cohesive set of components, typography styles, theme tokens, and a custom theming engine that aligns with **Stamsoft's** visual and UX principles.
+- Kotlin Multiplatform + Compose Multiplatform apps
+- pure Android Kotlin + Jetpack Compose apps
 
-> Whether you're starting a new feature or building a full app UI, this library ensures **consistency**, **reusability**, and **developer productivity** across teams.
+The library architecture is now based on the `road-alert-mobile` `:core:ui` module, with reusable ideas migrated from the older Android-only package.
 
-## 🛠️ Installation
+## Current Direction
 
-This library is published as a **private GitHub Package** and can be used by any developer with access to the `Stamsoft-ltd` GitHub organization.
+- Kotlin Multiplatform module with Android and iOS targets
+- shared theme, tokens, typography, and components in `commonMain`
+- required semantic color palette with no default colors
+- default structural tokens for spacing, radius, sizes, buttons, and typography
 
-### 1. Authenticate to GitHub Packages
+## Module
 
-You'll need a **GitHub Personal Access Token (PAT)** with the following scope:
+- `:designsystem`
 
-- `read:packages`
+Core source layout:
 
-Create a token [here](https://github.com/settings/tokens), then add the following to your `~/.gradle/gradle.properties` file:
+- `designsystem/src/commonMain/kotlin/com/stamsoft/designsystem/theme/`
+- `designsystem/src/commonMain/kotlin/com/stamsoft/designsystem/tokens/`
+- `designsystem/src/commonMain/kotlin/com/stamsoft/designsystem/components/`
 
-```
-gpr.user=YOUR_GITHUB_USERNAME
-gpr.key=YOUR_GITHUB_PAT
-```
+## Theme Contract
 
-### 2. Add the GitHub Maven repository
+The main entry point is `DesignSystemTheme(...)`.
 
-Add the following to your **`settings.gradle.kts`** file:
+`colors` is required. There are intentionally no default brand colors in the library.
 
-```
-dependencyResolutionManagement {
-    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-    repositories {
-        maven {
-            name = "GitHubPackages"
-            url = uri("https://maven.pkg.github.com/Stamsoft-ltd/Android-Library---Design-System")
-            credentials {
-                username = providers.gradleProperty("gpr.user").get()
-                password = providers.gradleProperty("gpr.key").get()
-            }
-        }
-        google()
-        mavenCentral()
-    }
+```kotlin
+DesignSystemTheme(
+    colors = myColors,
+) {
+    App()
 }
 ```
 
-### 3. Add the dependency
+### Required semantic palette
 
-In your **module-level `build.gradle.kts`** (usually `app/build.gradle.kts`), add the library to your dependencies block:
+`DSColorTokens` requires these roles:
 
+- `primary`, `onPrimary`
+- `primaryContainer`, `onPrimaryContainer`
+- `secondary`, `onSecondary`
+- `secondaryContainer`, `onSecondaryContainer`
+- `background`, `onBackground`
+- `surface`, `onSurface`
+- `surfaceVariant`, `onSurfaceVariant`
+- `error`, `onError`
+- `success`, `onSuccess`
+- `warning`, `onWarning`
+- `outline`, `outlineVariant`
+- `inverseSurface`, `inverseOnSurface`
+- `scrim`
+
+Example:
+
+```kotlin
+import androidx.compose.ui.graphics.Color
+import com.stamsoft.designsystem.tokens.DSColorTokens
+
+val MyAppColors = DSColorTokens(
+    primary = Color(0xFF091F3C),
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFF3A4C63),
+    onPrimaryContainer = Color(0xFFFFFFFF),
+    secondary = Color(0xFFBA0A0A),
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFF8E6E6),
+    onSecondaryContainer = Color(0xFFBA0A0A),
+    background = Color(0xFFFFFFFF),
+    onBackground = Color(0xFF091F3C),
+    surface = Color(0xFFFFFFFF),
+    onSurface = Color(0xFF091F3C),
+    surfaceVariant = Color(0xFFF2F2F2),
+    onSurfaceVariant = Color(0xFF666666),
+    error = Color(0xFFEC3A3A),
+    onError = Color(0xFFFFFFFF),
+    success = Color(0xFF97D330),
+    onSuccess = Color(0xFF091F3C),
+    warning = Color(0xFFDD8029),
+    onWarning = Color(0xFF091F3C),
+    outline = Color(0xFF999999),
+    outlineVariant = Color(0xFFCCCCCC),
+    inverseSurface = Color(0xFF091F3C),
+    inverseOnSurface = Color(0xFFFFFFFF),
+    scrim = Color(0xFF000000),
+)
 ```
-dependencies {
-    implementation("com.stamsoft:designsystem:1.1")
+
+## Default structural tokens
+
+These ship with defaults and can be overridden:
+
+- `DSSpacingTokens`
+- `DSRadiusTokens`
+- `DSSizeTokens`
+- `DSButtonTokens`
+- `DSTypography`
+
+Example:
+
+```kotlin
+DesignSystemTheme(
+    colors = MyAppColors,
+    spacing = DefaultSpacingTokens,
+    radius = DefaultRadiusTokens,
+) {
+    App()
 }
 ```
 
-🔄 Replace 1.1 with the latest version
+## Theme access
 
-## 🔍 Quick Overview
+Use `DesignSystem` inside components:
 
-This library provides a complete set of reusable, theme-aware UI components and design primitives built with **Jetpack Compose**, following Stamsoft’s internal design guidelines.
+```kotlin
+val colors = DesignSystem.colors
+val spacing = DesignSystem.spacing
+val radius = DesignSystem.radius
+val typography = DesignSystem.typography
+```
 
-### 🎨 Theming System
-- `MyApplicationTheme`: Centralized app theming with light/dark mode support
-- Custom `Colors` class with full palette: primary, secondary, alert, success, neutral, gradient, etc.
-- Material 3 color scheme integration
+## Available APIs
 
-### 🧱 Typography
-Semantic text components based on font size and usage context:
-- **Headings:** `H1` – `H6`
-- **Body text:** `Body1Regular`, `Body1Bold`, `Body1Medium`, `Body2Regular`
-- **Buttons:** `ButtonRegular`, `ButtonBold`, `ButtonLink`
-- **Labels & Feedback:** `LabelRegular`, `LabelTabBar`, `LabelActive`, `ErrorMessageTextInput`
+### Typography
 
-### 🔘 Buttons
-Fully styled, gradient-enabled button components:
+- headings: `H1` - `H6`
+- body: `Body1Regular`, `Body1Medium`, `Body1Bold`, `Body2Regular`, `Body2Light`, `Body2Bold`, `Body3Regular`, `Body3Light`, `Body3Bold`
+- buttons: `ButtonTextL`, `ButtonTextM`, `ButtonTextS`
+- labels: `LabelRegular`, `LabelSmall`
+
+### Buttons
+
 - `PrimaryButton`
-- `ButtonWithIcon`
+- `OutlineButton`
+- `LeadingIconButton`
+- `FilledIconButton`
+- `BorderedTextIconButton`
 
-### 📐 Design Tokens
-Centralized styling constants:
-- `SpaceTokens` – spacing from `2.dp` to `80.dp`
-- `BorderRadiusToken` – radius presets including pill shapes
-- `FontSizeTokens` – consistent text sizing
-- `LineHeightTokens` – line height control
-- `LineWeightTokens` – font weights
-- `FractionTokens` – fractional values for sizing/layout
+## Android usage
 
-> 🧩 All components are theme-aware and built with composability in mind for easy extension and reuse.
-
-## 🚀 Getting Started
-
-Follow these examples to quickly integrate the design system into your app.
-
-### 🧩 1. Apply the Theme in `MainActivity`
-
-Wrap your UI in `MyApplicationTheme` to enable custom colors and dark mode support:
-
-```
-import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.compose.enableEdgeToEdge
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.ui.Modifier
-import com.designssystem.designsystem.MyApplicationTheme
-import com.designssystem.designsystem.DefaultColors
-import com.yourapp.ui.MainScreen // your composable screen
-
-class MainActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-
-        setContent {
-            MyApplicationTheme(
-                darkTheme = isSystemInDarkTheme(),
-                lightColors = DefaultColors,
-                darkColors = DefaultColors,
-            ) {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    MainScreen(modifier = Modifier.padding(innerPadding))
-                }
-            }
-        }
+```kotlin
+setContent {
+    DesignSystemTheme(colors = MyAppColors) {
+        PrimaryButton(
+            text = "Continue",
+            onClick = { }
+        )
     }
 }
 ```
 
-Add your MainScreen and call your wished UI components:
+## Compose Multiplatform usage
 
-```
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import com.designssystem.designsystem.PrimaryButton
-import com.designssystem.designsystem.R
-
+```kotlin
 @Composable
-fun MainScreen(modifier: Modifier = Modifier) {
-    PrimaryButton(
-        modifier = modifier,
-        text = "Get Started",
-        font = R.font.your_font, // replace with your font resource
-        onClick = { /* Handle click */ }
-    )
+fun App() {
+    DesignSystemTheme(colors = MyAppColors) {
+        H3(text = "Hello")
+    }
 }
 ```
+
+## Build
+
+```bash
+./gradlew :designsystem:build
+```
+
+Android sample app:
+
+```bash
+./gradlew :sample-android:assembleDebug
+```
+
+## Current migration status
+
+- KMP-first architecture is in place
+- legacy Android-only source implementation has been removed
+- Road Alert acts as the current KMP consumer validation path
+- `:sample-android` provides a pure Android Compose sample consumer
+
+## Next planned work
+
+- migrate more reusable components from `road-alert-mobile` `:core:ui`
+- add Road Alert adoption layer
+- add sample Android and KMP consumers
+- finalize publishing/distribution strategy

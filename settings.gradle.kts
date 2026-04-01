@@ -13,6 +13,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "designsystem"
+rootProject.name = "design-system-root"
 include(":designsystem")
 include(":sample-android")
